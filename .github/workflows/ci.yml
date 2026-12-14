@@ -28,4 +28,4 @@ jobs:
       - name: Self-check fixtures (expect findings, non-fatal)
         run: secgate scan examples --fail-on never
       - name: SARIF smoke test
-        run: secgate scan examples --format sarif > secgate.sarif && python -c "import json; d=json.load(open('secgate.sarif')); assert d['version']=='2.1.0'"
+        run: secgate scan examples --format sarif --fail-on never > secgate.sarif && python -c "import json; d=json.load(open('secgate.sarif')); assert d['version']=='2.1.0'"
