@@ -2,7 +2,7 @@ from secgate.actions import scan_workflow
 
 
 def test_example_workflow_has_all_vulnerabilities(examples_dir):
-    findings = scan_workflow(examples_dir / "workflow.yml")
+    findings = scan_workflow(examples_dir / ".github" / "workflows" / "ci.yml")
     rules = {f.rule_id for f in findings}
     assert {"ACT002", "ACT003", "ACT004", "ACT006"} <= rules
     assert any(f.severity == "error" for f in findings)

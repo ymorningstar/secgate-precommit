@@ -96,10 +96,11 @@ def collect_files(paths: list[str], use_staged: bool = False) -> list[Path]:
                     candidates.append(child)
     unique: dict[str, Path] = {}
     for candidate in candidates:
-        resolved = candidate.resolve()
-        if resolved.is_file():
-            unique[str(resolved)] = resolved
-    return sorted(unique.values())
+        if not candidate.is_file():
+            continue
+        key = str(candidate.resolve())
+        unique.setdefault(key, candidate)
+    return sorted(unique.values(), key=lambda p: p.as_posix())
 
 
 def scan_files(

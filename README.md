@@ -9,13 +9,13 @@
 
 ```text
 $ secgate scan examples
-secgate 0.1.0 - 5 file(s) scanned
-ERROR   examples/config-with-secrets.py:2 [SEC001] possible AWS access key id committed in source (AKIA...LE)
+secgate 0.1.0 - 4 file(s) scanned
+ERROR   examples/.github/workflows/ci.yml:3 [ACT002] workflow grants 'permissions: write-all'
+ERROR   examples/.github/workflows/ci.yml:10 [ACT004] pull_request_target workflow checks out untrusted PR head code (pwn-request)
+ERROR   examples/config-with-secrets.py:3 [SEC001] possible AWS access key id committed in source (AKIA...LE)
 ERROR   examples/package.json:6 [DEP003] 'lodahs' is one edit away from popular package 'lodash' (possible typosquat/hallucination)
-WARNING examples/requirements.txt:4 [DEP001] dependency 'flask' is unpinned (no version specifier)
-WARNING examples/workflow.yml:9 [ACT003] action 'actions/checkout@v4' is not pinned to a commit SHA
-ERROR   examples/workflow.yml:12 [ACT004] pull_request_target workflow checks out untrusted PR head code (pwn-request)
-summary: 6 error(s), 9 warning(s), 0 info, 0 suppressed (fail-on: error)
+ERROR   examples/requirements.txt:4 [DEP001] dependency 'flask' is unpinned (no version specifier)
+summary: 8 error(s), 9 warning(s), 0 info, 0 suppressed (fail-on: error)
 ```
 
 ## What still ships to main without a gate

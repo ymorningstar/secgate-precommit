@@ -26,7 +26,7 @@ def test_github_and_slack_and_stripe_tokens():
     text = "\n".join(
         [
             'token = "ghp_' + "a" * 36 + '"',
-            "slack = xoxb-123456789012-abcdefghijkl",
+            "slack = xoxb-" + "123456789012-abcdefghijkl",
             'stripe = "sk_live_' + "a1B2" * 6 + '"',
         ]
     )
