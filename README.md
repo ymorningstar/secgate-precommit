@@ -5,7 +5,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![CI](https://github.com/ymorningstar/secgate-precommit/actions/workflows/ci.yml/badge.svg)](https://github.com/ymorningstar/secgate-precommit/actions/workflows/ci.yml)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776ab.svg)](https://www.python.org/)
-![Offline](https://img.shields.io/badge/network-none-critical)
+![Offline](https://img.shields.io/badge/network-none-success)
 
 ```text
 $ secgate scan examples
@@ -15,6 +15,7 @@ ERROR   examples/.github/workflows/ci.yml:10 [ACT004] pull_request_target workfl
 ERROR   examples/config-with-secrets.py:3 [SEC001] possible AWS access key id committed in source (AKIA...LE)
 ERROR   examples/package.json:6 [DEP003] 'lodahs' is one edit away from popular package 'lodash' (possible typosquat/hallucination)
 ERROR   examples/requirements.txt:4 [DEP001] dependency 'flask' is unpinned (no version specifier)
+... (12 more findings omitted for brevity)
 summary: 8 error(s), 9 warning(s), 0 info, 0 suppressed (fail-on: error)
 ```
 
