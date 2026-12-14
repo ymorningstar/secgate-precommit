@@ -1,0 +1,7 @@
+- id: secgate
+  name: secgate (secrets, dependencies, Actions hardening)
+  description: Offline, deterministic pre-push supply-chain gate.
+  entry: secgate-hook
+  language: python
+  pass_filenames: true
+  types: [text]
