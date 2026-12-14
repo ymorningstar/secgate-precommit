@@ -87,7 +87,7 @@ def collect_files(paths: list[str], use_staged: bool = False) -> list[Path]:
                 candidates.append(path)
             elif path.is_dir():
                 for child in path.rglob("*"):
-                    if not child.is_file():
+                    if not child.is_file() or child.is_symlink():
                         continue
                     if any(part in SKIP_DIRS for part in child.parts):
                         continue

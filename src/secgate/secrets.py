@@ -99,6 +99,9 @@ _ASSIGNMENT = re.compile(
     """
 )
 _UUID = re.compile(r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")
+# Git commit SHAs and SHA-256 checksums are not secrets; 32-hex values are
+# ambiguous (MD5 checksum or API key) and stay flagged.
+_HASHES = re.compile(r"^(?:[0-9a-fA-F]{40}|[0-9a-fA-F]{64})$")
 _URL_CREDENTIALS = re.compile(r"://[^/\s:@]{2,}:[^/\s:@]{3,}@")
 
 ENTROPY_THRESHOLD = 3.2
@@ -139,7 +142,7 @@ def scan_text(text: str, path: str) -> list[Finding]:
                 )
         for match in _ASSIGNMENT.finditer(line):
             value = match.group("value")
-            if _UUID.match(value):
+            if _UUID.match(value) or _HASHES.match(value):
                 continue
             if _is_placeholder(value, match.group(0)):
                 continue
