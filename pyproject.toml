@@ -1,0 +1,29 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "secgate-precommit"
+version = "0.1.0"
+description = "Deterministic pre-push supply-chain gate: secrets, dependencies, typosquats, and GitHub Actions hardening."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Youssif Abdelfattah", email = "ymorningstar@users.noreply.github.com" }]
+requires-python = ">=3.10"
+dependencies = ["PyYAML>=6.0"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+secgate = "secgate.cli:entrypoint"
+secgate-hook = "secgate.hook:entrypoint"
+
+[project.urls]
+Homepage = "https://github.com/ymorningstar/secgate-precommit"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/secgate"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
