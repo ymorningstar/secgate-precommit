@@ -1,6 +1,12 @@
 import pytest
 
-from secgate.deps import edit_distance, scan_package_json, scan_pyproject, scan_requirements, typosquat
+from secgate.deps import (
+    edit_distance,
+    scan_package_json,
+    scan_pyproject,
+    scan_requirements,
+    typosquat,
+)
 
 
 def test_edit_distance_transposition():
@@ -58,5 +64,5 @@ dependencies = [
 @pytest.mark.parametrize("bad", ["*", "latest", "git+https://x/y.git"])
 def test_bad_specs(bad, tmp_path):
     path = tmp_path / "package.json"
-    path.write_text('{"dependencies": {"somepkg": "%s"}}' % bad, encoding="utf-8")
+    path.write_text(f'{{"dependencies": {{"somepkg": "{bad}"}}}}', encoding="utf-8")
     assert scan_package_json(path)

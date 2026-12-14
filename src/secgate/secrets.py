@@ -114,9 +114,7 @@ def _is_placeholder(value: str, context: str) -> bool:
         return True
     if any(marker in value for marker in ("${", "{{", "os.environ", "process.env", "<", ">")):
         return True
-    if len(set(value)) <= 3:
-        return True
-    return False
+    return len(set(value)) <= 3
 
 
 def scan_text(text: str, path: str) -> list[Finding]:

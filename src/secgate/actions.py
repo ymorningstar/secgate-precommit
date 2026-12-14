@@ -82,7 +82,7 @@ def scan_workflow(path: Path) -> list[Finding]:
                 continue
             uses = step.get("uses")
             if isinstance(uses, str):
-                if uses.startswith("./") or uses.startswith(".\\"):
+                if uses.startswith(("./", ".\\")):
                     pass
                 elif uses.startswith("docker://"):
                     image = uses[len("docker://"):]

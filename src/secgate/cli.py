@@ -3,13 +3,12 @@
 from __future__ import annotations
 
 import argparse
+import dataclasses
 import json
 import os
 import subprocess
 import sys
 from pathlib import Path
-
-import dataclasses
 
 from . import __version__
 from .finding import SEVERITY_ORDER, fingerprint

@@ -5,7 +5,7 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-from .scanner import ScanReport, scan_files
+from .scanner import scan_files
 
 
 def main(argv: list[str]) -> int:
