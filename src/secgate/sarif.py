@@ -7,6 +7,7 @@ from .finding import Finding
 
 
 def build_sarif(findings: list[Finding]) -> dict:
+    findings = [f for f in findings if not f.suppressed]
     rules: dict[str, dict] = {}
     for finding in findings:
         rules.setdefault(

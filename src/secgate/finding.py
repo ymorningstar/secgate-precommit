@@ -15,6 +15,7 @@ class Finding:
     severity: str  # info | warning | error
     message: str
     evidence: str = ""
+    suppressed: bool = False
 
     def as_dict(self) -> dict:
         data = {
@@ -26,7 +27,14 @@ class Finding:
         }
         if self.evidence:
             data["evidence"] = self.evidence
+        if self.suppressed:
+            data["suppressed"] = True
         return data
+
+
+def fingerprint(finding: Finding) -> str:
+    """Stable identity for baselines: line numbers shift, findings should not."""
+    return f"{finding.rule_id}|{finding.path}|{finding.message}"
 
 
 def mask(value: str, keep_front: int = 4, keep_back: int = 2) -> str:

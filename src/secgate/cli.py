@@ -9,8 +9,10 @@ import subprocess
 import sys
 from pathlib import Path
 
+import dataclasses
+
 from . import __version__
-from .finding import SEVERITY_ORDER
+from .finding import SEVERITY_ORDER, fingerprint
 from .ignore import load_patterns
 from .locks import snapshot_package_lock
 from .sarif import build_sarif
@@ -23,13 +25,15 @@ def _render_text(report: ScanReport, fail_on: str) -> str:
     lines = [f"secgate {__version__} - {report.files_scanned} file(s) scanned"]
     for finding in report.findings:
         evidence = f" ({finding.evidence})" if finding.evidence else ""
+        tag = "SUPPR" if finding.suppressed else finding.severity.upper()
         lines.append(
-            f"{finding.severity.upper():<7} {finding.path}:{finding.line} [{finding.rule_id}] {finding.message}{evidence}"
+            f"{tag:<7} {finding.path}:{finding.line} [{finding.rule_id}] {finding.message}{evidence}"
         )
     counts = report.counts()
+    suppressed = sum(1 for f in report.findings if f.suppressed)
     lines.append(
-        f"summary: {counts['error']} error(s), {counts['warning']} warning(s), {counts['info']} info "
-        f"(fail-on: {fail_on})"
+        f"summary: {counts['error']} error(s), {counts['warning']} warning(s), {counts['info']} info, "
+        f"{suppressed} suppressed (fail-on: {fail_on})"
     )
     return "\n".join(lines)
 
@@ -38,12 +42,31 @@ def _threshold_met(report: ScanReport, fail_on: str) -> bool:
     if fail_on == "never":
         return False
     threshold = SEVERITY_ORDER[fail_on]
-    return any(SEVERITY_ORDER[f.severity] >= threshold for f in report.findings)
+    return any(
+        SEVERITY_ORDER[f.severity] >= threshold for f in report.findings if not f.suppressed
+    )
+
+
+def _apply_baseline(report: ScanReport, entries: list[dict]) -> int:
+    known = {entry.get("fingerprint") for entry in entries if entry.get("fingerprint")}
+    suppressed = 0
+    updated = []
+    for finding in report.findings:
+        if fingerprint(finding) in known:
+            updated.append(dataclasses.replace(finding, suppressed=True))
+            suppressed += 1
+        else:
+            updated.append(finding)
+    report.findings = updated
+    return suppressed
 
 
 def _cmd_scan(args: argparse.Namespace) -> int:
     try:
-        patterns = load_patterns(args.ignore_file)
+        ignore_file = args.ignore_file
+        if ignore_file is None and Path(".secgateignore").is_file():
+            ignore_file = ".secgateignore"
+        patterns = load_patterns(ignore_file)
         baseline = None
         if args.lock_baseline:
             baseline = json.loads(Path(args.lock_baseline).read_text(encoding="utf-8"))
@@ -51,18 +74,39 @@ def _cmd_scan(args: argparse.Namespace) -> int:
         if not files:
             print("secgate: no files to scan", file=sys.stderr)
         report = scan_files(files, patterns, lock_baseline=baseline)
+        if args.baseline:
+            entries = json.loads(Path(args.baseline).read_text(encoding="utf-8")).get("suppressions", [])
+            _apply_baseline(report, entries)
     except OSError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
 
+    if args.write_baseline:
+        entries = [
+            {
+                "fingerprint": fingerprint(f),
+                "rule": f.rule_id,
+                "path": f.path,
+                "message": f.message,
+                "reason": "accepted risk (baseline)",
+            }
+            for f in report.findings
+            if not f.suppressed
+        ]
+        Path(args.write_baseline).write_text(json.dumps({"suppressions": entries}, indent=2), encoding="utf-8")
+        print(f"baseline written: {args.write_baseline} ({len(entries)} entries)")
+        return 0
+
     if args.format == "json":
+        counts = report.counts()
+        suppressed_count = sum(1 for f in report.findings if f.suppressed)
         print(
             json.dumps(
                 {
                     "tool": "secgate-precommit",
                     "version": __version__,
                     "scanned_files": report.files_scanned,
-                    "summary": report.counts(),
+                    "summary": {**counts, "suppressed": suppressed_count},
                     "findings": [f.as_dict() for f in report.findings],
                 },
                 indent=2,
@@ -144,8 +188,10 @@ def _build_parser() -> argparse.ArgumentParser:
     scan.add_argument("--staged", action="store_true", help="scan only git staged files")
     scan.add_argument("--format", choices=["text", "json", "sarif"], default="text")
     scan.add_argument("--fail-on", choices=["error", "warning", "never"], default="error")
-    scan.add_argument("--ignore-file", help="fnmatch ignore patterns, one per line")
+    scan.add_argument("--ignore-file", help="fnmatch ignore patterns, one per line (defaults to ./.secgateignore)")
     scan.add_argument("--lock-baseline", help="previous lock snapshot JSON for drift detection")
+    scan.add_argument("--baseline", help="accepted-risk baseline JSON (suppresses matching findings)")
+    scan.add_argument("--write-baseline", help="write current findings to this baseline and exit 0")
 
     hook = sub.add_parser("install-hook", help="install a git pre-commit hook")
     hook.add_argument("--hook-path", help="explicit hook path")
