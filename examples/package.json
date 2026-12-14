@@ -1,0 +1,13 @@
+{
+  "name": "demo-app",
+  "version": "1.0.0",
+  "dependencies": {
+    "express": "4.19.2",
+    "lodahs": "^4.17.21",
+    "left-pad": "*",
+    "internal-utils": "git+https://github.com/acme/internal-utils.git"
+  },
+  "devDependencies": {
+    "vitest": "^2.1.0"
+  }
+}
