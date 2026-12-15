@@ -7,6 +7,10 @@
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776ab.svg)](https://www.python.org/)
 ![Offline](https://img.shields.io/badge/network-none-success)
 
+![Live Demo](docs/demo.gif)
+
+*Recorded from a real run: Scanning the planted examples: secret, typosquat, and pwn-request findings.*
+
 ```text
 $ secgate scan examples
 secgate 0.1.0 - 4 file(s) scanned
