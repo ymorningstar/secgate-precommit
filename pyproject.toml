@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "secgate-precommit"
-version = "0.1.0"
+version = "0.2.0"
 description = "Deterministic pre-push supply-chain gate: secrets, dependencies, typosquats, and GitHub Actions hardening."
 readme = "README.md"
 license = { text = "MIT" }

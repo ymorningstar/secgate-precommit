@@ -11,9 +11,11 @@
 
 *Recorded from a real run: Scanning the planted examples: secret, typosquat, and pwn-request findings.*
 
+**Windows download:** the one-file `secgate.exe` on [Releases](https://github.com/ymorningstar/secgate-precommit/releases/latest) needs no Python install and runs the same `scan`, `lock-snapshot`, and SARIF gate commands.
+
 ```text
 $ secgate scan examples
-secgate 0.1.0 - 4 file(s) scanned
+secgate 0.2.0 - 4 file(s) scanned
 ERROR   examples/.github/workflows/ci.yml:3 [ACT002] workflow grants 'permissions: write-all'
 ERROR   examples/.github/workflows/ci.yml:10 [ACT004] pull_request_target workflow checks out untrusted PR head code (pwn-request)
 ERROR   examples/config-with-secrets.py:3 [SEC001] possible AWS access key id committed in source (AKIA...LE)
